@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Deutsch Express A1–B1 Interactive Trainer</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f5;
+      --surface-2: #e4e4e7;
+      --text: #111111;
+      --muted: #52525b;
+      --border: #18181b;
+      --border-light: #d4d4d8;
+      --accent: #111111;
+      --accent-text: #ffffff;
+    }
+
+    body.oled {
+      --bg: #000000;
+      --surface: #121214;
+      --surface-2: #1f1f23;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --border: #e4e4e7;
+      --border-light: #27272a;
+      --accent: #ffffff;
+      --accent-text: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 160px 14px; /* Ruang ekstra bawah agar tidak tertutup bar & badge Netlify */
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-tag {
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-pill {
+      border: 1.5px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .btn-icon {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      width: 30px;
+      height: 28px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* POMODORO BAR */
+    .pomodoro-bar {
+      margin-top: 10px;
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .timer-display span {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .timer-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sm.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* CHAPTER SELECTOR CARD */
+    .card-box {
+      margin-top: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .label-xs {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .phase-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .phase-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--border);
+    }
+
+    .chapter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chapter-pills::-webkit-scrollbar { display: none; }
+
+    .chap-pill {
+      flex: 0 0 auto;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chap-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--border);
+    }
+
+    .chap-pill.done::after {
+      content: " ✓";
+    }
+
+    .chap-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .chap-badge {
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .chap-status {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .chap-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .chap-rule {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* MODE TABS */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .mode-sub {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    .mode-name {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    /* WORKSPACE */
+    .workspace {
+      margin-top: 12px;
+    }
+
+    .sub-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    /* FLASHCARD */
+    .flashcard {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      background: var(--bg);
+      user-select: none;
+    }
+
+    .fc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fc-tag {
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .fc-side {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .fc-main {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 18px 0;
+    }
+
+    .fc-hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .fc-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* WORD BUILDER */
+    .builder-prompt {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .answer-slot {
+      min-height: 54px;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .word-chip {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* QUIZ */
+    .quiz-q {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-btn.selected-correct {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .opt-btn.selected-wrong {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-left: 4px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    /* CHEAT SHEET PANEL */
+    .cheatsheet-panel {
+      margin-top: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      display: none;
+    }
+
+    .cheatsheet-panel.open {
+      display: block;
+    }
+
+    .cs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 6px;
+      background: var(--bg);
+    }
+
+    .cs-table th, .cs-table td {
+      border: 1px solid var(--border-light);
+      padding: 5px 6px;
+      text-align: left;
+    }
+
+    .cs-table th {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* =========================================================
+       BOTTOM NAV BAR — DINAIKKAN AGAR BEBAS DARI BADGE NETLIFY
+       ========================================================= */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 58px; /* Dinaikkan 58px dari tepi bawah layar agar bebas dari badge Netlify */
+      width: calc(100% - 24px);
+      max-width: 496px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      z-index: 999;
+    }
+
+    .nav-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .nav-btn.center {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* MODAL SEMUA 18 BAB */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .all-chap-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge-tag">A1–B1</span>
+      <span>DEUTSCH EXPRESS</span>
+    </div>
+    <div class="top-actions">
+      <div class="score-pill" id="scorePill">SKOR: 0 | 0/18</div>
+      <button class="btn-icon" id="oledToggle" title="Mode OLED Hitam-Putih">◐</button>
+    </div>
+  </header>
+
+  <!-- POMODORO TIMER -->
+  <section class="pomodoro-bar">
+    <div class="timer-display"><span>FOKUS 20M:</span><strong id="timerText">20:00</strong></div>
+    <div class="timer-btns">
+      <button class="btn-sm primary" id="timerStartBtn">Mulai</button>
+      <button class="btn-sm" id="timerResetBtn">Reset</button>
+    </div>
+  </section>
+
+  <!-- PILIH FASE & BAB -->
+  <section class="card-box">
+    <div class="card-header-row">
+      <span class="label-xs">Pilih Fase & Bab Kurikulum</span>
+      <button class="link-btn" id="openAllBtn">Daftar Semua 18 Bab</button>
+    </div>
+
+    <div class="phase-tabs">
+      <button class="phase-btn active" data-phase="1">FASE 1: A1 (1–6)</button>
+      <button class="phase-btn" data-phase="2">FASE 2: A2 (7–12)</button>
+      <button class="phase-btn" data-phase="3">FASE 3: B1 (13–18)</button>
+    </div>
+
+    <div class="chapter-pills" id="chapterPills"></div>
+
+    <div class="chap-meta">
+      <span class="chap-badge" id="chapBadge">BAB 01 • A1.1</span>
+      <span class="chap-status" id="chapStatus">• Sedang Dipelajari</span>
+    </div>
+    <div class="chap-title" id="chapTitle">Identitas, Sapaan & Aturan Emas V2</div>
+    <div class="chap-rule" id="chapRule"></div>
+  </section>
+
+  <!-- 3 MODE LATIHAN -->
+  <nav class="mode-grid">
+    <button class="mode-btn active" data-mode="flashcards">
+      <span class="mode-sub">Mode 1</span>
+      <span class="mode-name">Flashcards</span>
+    </button>
+    <button class="mode-btn" data-mode="builder">
+      <span class="mode-sub">Mode 2</span>
+      <span class="mode-name">Susun Kalimat</span>
+    </button>
+    <button class="mode-btn" data-mode="drill">
+      <span class="mode-sub">Mode 3</span>
+      <span class="mode-name">Rapid Drill</span>
+    </button>
+  </nav>
+
+  <!-- AREA LATIHAN AKTIF -->
+  <main class="workspace" id="workspace"></main>
+
+  <!-- CHEAT SHEET SAKU -->
+  <section class="cheatsheet-panel" id="cheatSheetPanel">
+    <div class="card-header-row">
+      <span class="label-xs">Cheat-Sheet Saku: Kasus & Preposisi</span>
+      <button class="link-btn" id="closeCheatBtn">Tutup</button>
+    </div>
+    <table class="cs-table">
+      <thead>
+        <tr>
+          <th>Gender</th>
+          <th>Nom</th>
+          <th>Akk</th>
+          <th>Dat</th>
+          <th>Gen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>[■] Mask</strong></td><td>der</td><td><strong>den</strong></td><td><strong>dem</strong></td><td><strong>des (+s)</strong></td></tr>
+        <tr><td><strong>[●] Fem</strong></td><td>die</td><td>die</td><td><strong>der</strong></td><td><strong>der</strong></td></tr>
+        <tr><td><strong>[▲] Netr</strong></td><td>das</td><td>das</td><td><strong>dem</strong></td><td><strong>des (+s)</strong></td></tr>
+        <tr><td><strong>[Pl] Jamak</strong></td><td>die</td><td>die</td><td><strong>den (+n)</strong></td><td><strong>der</strong></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11px; margin-top:8px;">
+      <strong>Akkusativ:</strong> durch, für, gegen, ohne, um<br/>
+      <strong>Dativ:</strong> aus, bei, mit, nach, seit, von, zu<br/>
+      <strong>Genitiv:</strong> wegen, trotz, während, (an)statt
+    </p>
+  </section>
+
+  <!-- BOTTOM NAVIGATION BAR (POSISI AMAN DI ATAS BADGE NETLIFY) -->
+  <footer class="bottom-nav">
+    <button class="nav-btn" id="prevChapBtn">← Bab Sebelum</button>
+    <button class="nav-btn center" id="toggleCheatBtn">≡ Cheat-Sheet</button>
+    <button class="nav-btn" id="nextChapBtn">Bab Selanjutnya →</button>
+  </footer>
+
+  <!-- MODAL DAFTAR 18 BAB -->
+  <div class="modal-backdrop" id="allModal">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <span class="label-xs">Kurikulum Lengkap A1–B1 (18 Bab)</span>
+        <button class="link-btn" id="closeAllBtn">Tutup</button>
+      </div>
+      <div id="allChapList"></div>
+    </div>
+  </div>
+
+  <script>
+    const CURRICULUM = [
+      {
+        id: 1, phase: 1, level: "A1.1",
+        title: "Identitas, Sapaan & Aturan Emas V2",
+        rule: "Aturan Inti: Kata kerja terkonjugasi SELALU di posisi ke-2. Subjek bergeser ke posisi ke-3 jika keterangan waktu/tempat maju ke depan.",
+        cards: [
+          { tag: "Sapaan Formal", de: "Wie geht es Ihnen?", id: "Apa kabar Anda? (Formal)" },
+          { tag: "Perkenalan", de: "Ich komme aus Indonesien.", id: "Saya berasal dari Indonesia." },
+          { tag: "Posisi V2", de: "Heute lerne ich Deutsch.", id: "Hari ini saya belajar bahasa Jerman." },
+          { tag: "Verba sein", de: "Wir sind in Berlin.", id: "Kami berada di Berlin." }
+        ],
+        builder: {
+          prompt: "Susun: 'Hari ini saya belajar bahasa Jerman.' (Ingat aturan V2!)",
+          words: ["Heute", "lerne", "ich", "Deutsch."],
+          answer: "Heute lerne ich Deutsch."
+        },
+        quiz: {
+          q: "Lengkapi kalimat dengan posisi V2 yang benar: 'Jetzt ______ wir nach Hause.'",
+          options: ["gehen", "wir gehen", "gehst"],
+          correct: 0,
+          explain: "Karena 'Jetzt' menempati Posisi 1, kata kerja 'gehen' wajib langsung di Posisi 2."
+        }
+      },
+      {
+        id: 2, phase: 1, level: "A1.1",
+        title: "Angka, Harga, Jam & Gender Kata Benda",
+        rule: "Kode Gender: [■] der (Maskulin), [●] die (Feminin), [▲] das (Netral). Angka 21–99 dibaca terbalik: satuan + und + puluhan.",
+        cards: [
+          { tag: "[■] Maskulin", de: "[■] der Kaffee / ein Kaffee", id: "Kopi (Maskulin)" },
+          { tag: "[●] Feminin", de: "[●] die Uhr / eine Uhr", id: "Jam (Feminin)" },
+          { tag: "[▲] Netral", de: "[▲] das Wörterbuch", id: "Kamus (Netral)" },
+          { tag: "Jam Kasual", de: "Es ist halb vier (15:30).", id: "Sekarang jam setengah empat (maju 1 jam)." }
+        ],
+        builder: {
+          prompt: "Susun pertanyaan harga: 'Berapa harga kamus ini?'",
+          words: ["Wie viel", "kostet", "das", "Wörterbuch?"],
+          answer: "Wie viel kostet das Wörterbuch?"
+        },
+        quiz: {
+          q: "Bagaimana membaca pukul 09:30 secara kasual dalam bahasa Jerman?",
+          options: ["halb zehn", "halb neun", "Viertel nach neun"],
+          correct: 0,
+          explain: "Kata 'halb' selalu menghitung setengah jam menuju jam berikutnya (09:30 = halb zehn)."
+        }
+      },
+      {
+        id: 3, phase: 1, level: "A1.1",
+        title: "Makanan, Belanja & Kasus Akkusativ",
+        rule: "Pada objek langsung (Akkusativ), HANYA gender [■] Maskulin yang berubah: der → den, ein → einen, kein → keinen.",
+        cards: [
+          { tag: "Akkusativ [■]", de: "Ich nehme einen Salat.", id: "Saya memesan satu salad ([■] der Salat)." },
+          { tag: "Negasi Benda", de: "Ich habe keinen Hunger.", id: "Saya tidak lapar ([■] der Hunger)." },
+          { tag: "Vokalwechsel", de: "Was isst du gern?", id: "Apa yang suka kamu makan? (du isst)" },
+          { tag: "Sopan", de: "Ich möchte ein Wasser, bitte.", id: "Saya ingin satu air mineral." }
+        ],
+        builder: {
+          prompt: "Susun: 'Hari ini saya tidak makan kue.' ([■] der Kuchen)",
+          words: ["Ich", "esse", "heute", "keinen", "Kuchen."],
+          answer: "Ich esse heute keinen Kuchen."
+        },
+        quiz: {
+          q: "Pilih artikel Akkusativ yang tepat ([■] der Apfel): 'Ich kaufe ______ Apfel.'",
+          options: ["einen", "ein", "einem"],
+          correct: 0,
+          explain: "'kaufen' membutuhkan objek langsung (Akkusativ). Maskulin 'ein' berubah menjadi 'einen'."
+        }
+      },
+      {
+        id: 4, phase: 1, level: "A1.2",
+        title: "Rutinitas & Kata Kerja Terpisah (Trennbare Verben)",
+        rule: "Awalan kata kerja terpisah (auf-, ein-, an-, fern-) dilempar ke posisi paling akhir kalimat pernyataan.",
+        cards: [
+          { tag: "auf|stehen", de: "Ich stehe um 6 Uhr auf.", id: "Saya bangun tidur jam 6." },
+          { tag: "ein|kaufen", de: "Wir kaufen am Samstag ein.", id: "Kami berbelanja pada hari Sabtu." },
+          { tag: "Preposisi Waktu", de: "am Montag / um 8 Uhr / im Juli", id: "pada hari Senin / jam 8 / bulan Juli" },
+          { tag: "Dengan Modal", de: "Ich muss früh aufstehen.", id: "Saya harus bangun pagi (kembali menyatu)." }
+        ],
+        builder: {
+          prompt: "Susun: 'Kursus itu mulai pada jam 9.' (an|fangen)",
+          words: ["Der Kurs", "fängt", "um 9 Uhr", "an."],
+          answer: "Der Kurs fängt um 9 Uhr an."
+        },
+        quiz: {
+          q: "Lengkapi preposisi waktu: '______ Wochenende stehe ich spät auf.'",
+          options: ["Am", "Um", "Im"],
+          correct: 0,
+          explain: "Hari dan akhir pekan (Wochenende) selalu menggunakan preposisi 'am'."
+        }
+      },
+      {
+        id: 5, phase: 1, level: "A1.2",
+        title: "Kota, Arah Jalan & Preposisi Dativ",
+        rule: "Preposisi mit, zu, nach, aus, bei, von SELALU memicu Dativ: [■] dem, [●] der, [▲] dem, [Pl] den + -n.",
+        cards: [
+          { tag: "mit + Dativ", de: "Ich fahre mit dem Bus.", id: "Saya naik bus ([■] der Bus → dem Bus)." },
+          { tag: "zu + Dativ", de: "Ich gehe zum Bahnhof / zur Bank.", id: "Saya pergi ke stasiun / ke bank." },
+          { tag: "Imperativ (Sie)", de: "Gehen Sie bitte geradeaus!", id: "Silakan jalan lurus terus!" },
+          { tag: "aus + Dativ", de: "Sie kommt aus der Schweiz.", id: "Dia berasal dari Swiss ([●] die Schweiz)." }
+        ],
+        builder: {
+          prompt: "Susun: 'Saya pergi ke tempat kerja naik kereta bawah tanah.' ([●] die U-Bahn)",
+          words: ["Ich", "fahre", "mit der U-Bahn", "zur Arbeit."],
+          answer: "Ich fahre mit der U-Bahn zur Arbeit."
+        },
+        quiz: {
+          q: "Apa bentuk singkatan gabungan dari 'zu + dem'?",
+          options: ["zum", "zur", "zurück"],
+          correct: 0,
+          explain: "zu + dem disingkat menjadi 'zum' (Maskulin/Netral), sedangkan zu + der menjadi 'zur' (Feminin)."
+        }
+      },
+      {
+        id: 6, phase: 1, level: "A1.2",
+        title: "Keluarga, Rumah & Cerita Lampau (Perfekt)",
+        rule: "Perfekt = haben/sein (Posisi 2) + Partizip II (Posisi Akhir). Pakai 'sein' untuk perpindahan tempat & perubahan kondisi.",
+        cards: [
+          { tag: "Perfekt (haben)", de: "Ich habe gestern Pizza gekocht.", id: "Kemarin saya telah memasak pizza." },
+          { tag: "Perfekt (sein)", de: "Wir sind nach Bali geflogen.", id: "Kami telah terbang ke Bali." },
+          { tag: "Akhiran -ieren", de: "Er hat Informatik studiert.", id: "Dia telah kuliah Informatika (tanpa ge-)." },
+          { tag: "Possessiv", de: "Das sind meine Geschwister.", id: "Ini adalah saudara-saudara kandung saya." }
+        ],
+        builder: {
+          prompt: "Susun kalimat Perfekt: 'Kemarin dia (lk) pergi ke Berlin.' (fahren → gefahren)",
+          words: ["Er", "ist", "gestern", "nach Berlin", "gefahren."],
+          answer: "Er ist gestern nach Berlin gefahren."
+        },
+        quiz: {
+          q: "Kata kerja bantu mana yang tepat untuk 'bleiben' (tinggal/tetap) dalam Perfekt?",
+          options: ["ist geblieben", "hat geblieben", "war geblieben"],
+          correct: 0,
+          explain: "'bleiben' dan 'sein' selalu memakai kata kerja bantu 'sein' (ich bin geblieben)."
+        }
+      },
+      {
+        id: 7, phase: 2, level: "A2.1",
+        title: "Masa Lalu & Pengalaman Kerja (Präteritum)",
+        rule: "Untuk sein (war), haben (hatte), dan kata kerja modal (konnte, musste, wollte), gunakan bentuk lampau 1 kata: Präteritum.",
+        cards: [
+          { tag: "sein / haben", de: "Ich war Student und hatte ein Praktikum.", id: "Saya dulu mahasiswa dan punya magang." },
+          { tag: "Modal Lampau", de: "Wir mussten viel arbeiten.", id: "Kami dulu harus banyak bekerja." },
+          { tag: "Posisi 0 (denn)", de: "Ich lerne, denn ich brauche einen Job.", id: "Saya belajar, karena saya butuh pekerjaan." },
+          { tag: "Kosakata Kerja", de: "[■] der Lebenslauf / [●] die Ausbildung", id: "CV / Pendidikan vokasi" }
+        ],
+        builder: {
+          prompt: "Susun: 'Saya ingin pergi ke Jerman.' (wollen lampau)",
+          words: ["Ich", "wollte", "nach Deutschland", "fahren."],
+          answer: "Ich wollte nach Deutschland fahren."
+        },
+        quiz: {
+          q: "Ubah ke Präteritum: 'Er kann nicht kommen.'",
+          options: ["Er konnte nicht kommen.", "Er könnte nicht kommen.", "Er gekonnt nicht kommen."],
+          correct: 0,
+          explain: "Bentuk Präteritum untuk 'er/sie/es' dari 'können' adalah 'konnte' (tanpa Umlaut)."
+        }
+      },
+      {
+        id: 8, phase: 2, level: "A2.1",
+        title: "Kesehatan, Tubuh & Kata Kerja Refleksif",
+        rule: "Kata ganti refleksif (mich, dich, sich, uns, euch, sich) diletakkan langsung setelah kata kerja terkonjugasi.",
+        cards: [
+          { tag: "sich fühlen", de: "Ich fühle mich heute krank.", id: "Hari ini saya merasa sakit." },
+          { tag: "sich ausruhen", de: "Du musst dich ausruhen.", id: "Kamu harus beristirahat." },
+          { tag: "Saran (sollen)", de: "Ich soll viel Wasser trinken.", id: "Saya disarankan banyak minum air." },
+          { tag: "Klinik", de: "[●] die Krankenversicherung", id: "Asuransi kesehatan" }
+        ],
+        builder: {
+          prompt: "Susun: 'Saya harus segera bersiap / buru-buru.' (sich beeilen)",
+          words: ["Ich", "muss", "mich", "beeilen."],
+          answer: "Ich muss mich beeilen."
+        },
+        quiz: {
+          q: "Lengkapi kata ganti refleksif: 'Wir treffen ______ morgen um 10 Uhr.'",
+          options: ["uns", "sich", "euch"],
+          correct: 0,
+          explain: "Kata ganti refleksif untuk subjek 'wir' adalah 'uns'."
+        }
+      },
+      {
+        id: 9, phase: 2, level: "A2.1",
+        title: "Apartemen, Lokasi & Perbandingan",
+        rule: "Wechselpräpositionen: Wo? (posisi diam) = Dativ | Wohin? (ada gerakan) = Akkusativ.",
+        cards: [
+          { tag: "Wo? (Dativ)", de: "Das Buch liegt auf dem Tisch.", id: "Buku itu terletak di atas meja." },
+          { tag: "Wohin? (Akkusativ)", de: "Ich lege das Buch auf den Tisch.", id: "Saya meletakkan buku ke atas meja." },
+          { tag: "Komparatif", de: "Berlin ist größer als Bonn.", id: "Berlin lebih besar daripada Bonn." },
+          { tag: "Superlativ", de: "Tee trinke ich am liebsten.", id: "Teh adalah yang paling suka saya minum." }
+        ],
+        builder: {
+          prompt: "Susun: 'Saya menaruh lampu ke samping lemari.' ([■] der Schrank — gerak)",
+          words: ["Ich", "stelle", "die Lampe", "neben den Schrank."],
+          answer: "Ich stelle die Lampe neben den Schrank."
+        },
+        quiz: {
+          q: "Pilih kasus yang tepat ([●] die Wand = dinding): 'Das Bild hängt an ______ Wand.'",
+          options: ["der", "die", "dem"],
+          correct: 0,
+          explain: "Gambar tergantung diam (Wo? → Dativ). Feminin 'die Wand' menjadi 'der Wand'."
+        }
+      },
+      {
+        id: 10, phase: 2, level: "A2.2",
+        title: "Alasan, Syarat & Anak Kalimat (Nebensätze)",
+        rule: "Kata hubung weil, dass, dan wenn melempar kata kerja terkonjugasi ke posisi paling akhir kalimat.",
+        cards: [
+          { tag: "weil (Alasan)", de: "Ich lerne, weil ich in Berlin arbeite.", id: "Saya belajar, karena saya bekerja di Berlin." },
+          { tag: "dass (Bahwa)", de: "Ich glaube, dass Deutsch logisch ist.", id: "Saya percaya bahwa bahasa Jerman logis." },
+          { tag: "wenn (Jika)", de: "Wenn ich Zeit habe, komme ich.", id: "Jika saya punya waktu, saya datang." },
+          { tag: "Wajib Koma", de: "Komma vor weil / dass / wenn!", id: "Tanda koma wajib sebelum anak kalimat." }
+        ],
+        builder: {
+          prompt: "Susun anak kalimat: '...karena hari ini dia (lk) sakit.'",
+          words: ["...,", "weil", "er", "heute", "krank", "ist."],
+          answer: "..., weil er heute krank ist."
+        },
+        quiz: {
+          q: "Manakah urutan yang benar setelah kata 'dass'?",
+          options: ["..., dass du morgen Zeit hast.", "..., dass du hast morgen Zeit.", "..., dass hast du morgen Zeit."],
+          correct: 0,
+          explain: "'dass' memicu Nebensatz sehingga kata kerja 'hast' wajib pindah ke paling belakang."
+        }
+      },
+      {
+        id: 11, phase: 2, level: "A2.2",
+        title: "Dunia Digital & Kata Kerja Preposisi",
+        rule: "Untuk menanyakan benda pada kata kerja berpreposisi, gunakan wo(r) + preposisi; untuk merujuknya gunakan da(r) + preposisi.",
+        cards: [
+          { tag: "warten auf + Akk", de: "Worauf wartest du? – Auf den Bus.", id: "Kamu menunggu apa? – Bus." },
+          { tag: "sich freuen auf", de: "Ich freue mich auf den Urlaub.", id: "Saya menantikan liburan (masa depan)." },
+          { tag: "sich freuen über", de: "Ich freue mich über das Geschenk.", id: "Saya senang atas hadiah itu (sudah diterima)." },
+          { tag: "teilnehmen an + Dat", de: "Er nimmt am Kurs teil.", id: "Dia berpartisipasi dalam kursus." }
+        ],
+        builder: {
+          prompt: "Susun pertanyaan untuk benda: 'Apa yang kamu pikirkan?' (denken an)",
+          words: ["Woran", "denkst", "du", "gerade?"],
+          answer: "Woran denkst du gerade?"
+        },
+        quiz: {
+          q: "Preposisi apa yang berpasangan dengan 'sich interessieren'?",
+          options: ["für (+ Akkusativ)", "mit (+ Dativ)", "auf (+ Akkusativ)"],
+          correct: 0,
+          explain: "Pasangan tetapnya adalah 'sich interessieren für + Akkusativ'."
+        }
+      },
+      {
+        id: 12, phase: 2, level: "A2.2",
+        title: "Perjalanan, Dua Objek & Kalimat Tujuan",
+        rule: "Urutan standar 2 objek: Orang (Dativ) dulu, baru Benda (Akkusativ). Tujuan subjek sama = um...zu; subjek beda = damit.",
+        cards: [
+          { tag: "Dativ + Akkusativ", de: "Ich schicke dem Lehrer eine E-Mail.", id: "Saya mengirim guru itu sebuah email." },
+          { tag: "um ... zu", de: "Ich spare, um ein Auto zu kaufen.", id: "Saya menabung agar bisa membeli mobil." },
+          { tag: "damit", de: "Ich spreche langsam, damit du verstehst.", id: "Saya bicara pelan agar kamu paham." },
+          { tag: "Perjalanan", de: "[●] die Verspätung / umsteigen", id: "Keterlambatan / transit" }
+        ],
+        builder: {
+          prompt: "Susun: 'Saya belajar bahasa Jerman untuk bekerja di Jerman.' (um...zu)",
+          words: ["Ich lerne Deutsch,", "um", "in Deutschland", "zu arbeiten."],
+          answer: "Ich lerne Deutsch, um in Deutschland zu arbeiten."
+        },
+        quiz: {
+          q: "Kapan kita wajib menggunakan 'damit' alih-alih 'um...zu'?",
+          options: ["Ketika subjek kalimat utama dan anak kalimat berbeda", "Ketika tidak ada kata kerja modal", "Ketika kalimat berbentuk lampau"],
+          correct: 0,
+          explain: "'damit' dipakai jika pelaku di bagian pertama berbeda dengan pelaku di bagian tujuan."
+        }
+      },
+      {
+        id: 13, phase: 3, level: "B1.1",
+        title: "Pengandaian, Sopan Santun & Harapan (Konjunktiv II)",
+        rule: "Gunakan hätte, wäre, könnte, dan würde + Infinitiv untuk permintaan profesional dan situasi pengandaian tidak nyata.",
+        cards: [
+          { tag: "Sopan Santun", de: "Könnten Sie mir bitte kurz helfen?", id: "Bisakah Anda membantu saya sebentar?" },
+          { tag: "Harapan", de: "Ich hätte gern einen Termin.", id: "Saya ingin meminta jadwal janji temu." },
+          { tag: "Pengandaian", de: "Wenn ich Zeit hätte, würde ich reisen.", id: "Seandainya saya punya waktu, saya akan bepergian." },
+          { tag: "Penyesalan", de: "Ich hätte früher lernen sollen.", id: "Seharusnya saya belajar lebih awal." }
+        ],
+        builder: {
+          prompt: "Susun permintaan sopan: 'Apakah itu memungkinkan?'",
+          words: ["Wäre", "das", "vielleicht", "möglich?"],
+          answer: "Wäre das vielleicht möglich?"
+        },
+        quiz: {
+          q: "Bentuk Konjunktiv II yang tepat untuk 'sein' (ich/er/sie/es) adalah...",
+          options: ["wäre", "war", "würde"],
+          correct: 0,
+          explain: "Bentuk Konjunktiv II dari 'sein' adalah 'wäre' (dengan Umlaut)."
+        }
+      },
+      {
+        id: 14, phase: 3, level: "B1.1",
+        title: "Berita, Proses & Dunia Kerja (Passiv)",
+        rule: "Passiv = werden (terkonjugasi) + Partizip II di akhir. Objek Akkusativ pada kalimat aktif menjadi subjek baru.",
+        cards: [
+          { tag: "Passiv Präsens", de: "Hier wird Deutsch gesprochen.", id: "Di sini bahasa Jerman digunakan." },
+          { tag: "Passiv Präteritum", de: "Das Haus wurde 1990 gebaut.", id: "Rumah itu dibangun pada tahun 1990." },
+          { tag: "Passiv + Modal", de: "Die E-Mail muss geschickt werden.", id: "Email itu harus dikirim." },
+          { tag: "Lamaran Kerja", de: "[▲] das Vorstellungsgespräch", id: "Wawancara kerja" }
+        ],
+        builder: {
+          prompt: "Susun kalimat pasif: 'Berkas-berkas itu diperiksa hari ini.' (prüfen → geprüft)",
+          words: ["Die Unterlagen", "werden", "heute", "geprüft."],
+          answer: "Die Unterlagen werden heute geprüft."
+        },
+        quiz: {
+          q: "Ubah ke Passiv Präsens: 'Man repariert das Auto.'",
+          options: ["Das Auto wird repariert.", "Das Auto wurde repariert.", "Das Auto ist repariert werden."],
+          correct: 0,
+          explain: "Passiv Präsens menggunakan 'wird' (untuk subjek tunggal 'das Auto') + Partizip II."
+        }
+      },
+      {
+        id: 15, phase: 3, level: "B1.1",
+        title: "Mendeskripsikan Secara Detail (Relativsätze)",
+        rule: "Relativpronomen mengikuti gender kata benda yang dijelaskan dan kasusnya di dalam anak kalimat. Dativ Jamak = denen.",
+        cards: [
+          { tag: "Relativ Nominativ", de: "Der Kollege, der gut Deutsch spricht.", id: "Rekan kerja yang berbicara bahasa Jerman dengan baik." },
+          { tag: "Relativ Akkusativ", de: "Der Film, den ich gestern gesehen habe.", id: "Film yang kemarin saya tonton ([■] der Film)." },
+          { tag: "Relativ Dativ Pl", de: "Die Freunde, denen ich immer helfe.", id: "Teman-teman yang selalu saya bantu." },
+          { tag: "Adjektivdeklination", de: "Das ist das beste Werkzeug.", id: "Itu adalah alat terbaik." }
+        ],
+        builder: {
+          prompt: "Susun anak kalimat relatif: '...yang kemarin saya beli.' ([●] die App)",
+          words: ["...,", "die", "ich", "gestern", "gekauft", "habe."],
+          answer: "..., die ich gestern gekauft habe."
+        },
+        quiz: {
+          q: "Isi kata ganti relatif ([Pl] die Leute, helfen + Dativ): 'Die Leute, ______ wir helfen.'",
+          options: ["denen", "die", "dem"],
+          correct: 0,
+          explain: "Kata ganti relatif untuk Dativ Jamak memiliki bentuk khusus yaitu 'denen'."
+        }
+      },
+      {
+        id: 16, phase: 3, level: "B1.2",
+        title: "Logika Sebab-Akibat & Doppelkonjunktionen",
+        rule: "Pasangan konjungsi B1 memperkuat struktur argumen: nicht nur...sondern auch, sowohl...als auch, zwar...aber, weder...noch.",
+        cards: [
+          { tag: "zwar ..., aber", de: "Es ist zwar teuer, aber sehr gut.", id: "Memang mahal, tetapi sangat bagus." },
+          { tag: "sowohl ... als auch", de: "Er spricht sowohl Deutsch als auch Englisch.", id: "Dia berbicara baik bahasa Jerman maupun Inggris." },
+          { tag: "obwohl vs. trotzdem", de: "Obwohl es regnet, gehe ich raus.", id: "Meskipun hujan, saya pergi keluar." },
+          { tag: "weder ... noch", de: "Ich habe weder Zeit noch Geld.", id: "Saya tidak punya waktu maupun uang." }
+        ],
+        builder: {
+          prompt: "Susun: 'Saya tidak hanya belajar tata bahasa, tetapi juga kosakata.'",
+          words: ["Ich lerne", "nicht nur", "Grammatik,", "sondern auch", "Wortschatz."],
+          answer: "Ich lerne nicht nur Grammatik, sondern auch Wortschatz."
+        },
+        quiz: {
+          q: "Pilih penghubung yang tepat: 'Er war krank. ______ ist er zur Arbeit gegangen.'",
+          options: ["Trotzdem", "Obwohl", "Weil"],
+          correct: 0,
+          explain: "'Trotzdem' menempati Posisi 1 dalam kalimat utama dan langsung diikuti kata kerja 'ist'."
+        }
+      },
+      {
+        id: 17, phase: 3, level: "B1.2",
+        title: "Teks Resmi, Genitiv & Plusquamperfekt",
+        rule: "Genitiv: [■/▲] des/eines + akhiran -s/-es; [●/Pl] der/einer. Preposisi: wegen, trotz, während, statt.",
+        cards: [
+          { tag: "wegen + Genitiv", de: "Wegen des schlechten Wetters bleiben wir.", id: "Karena cuaca buruk kami tetap tinggal." },
+          { tag: "trotz + Genitiv", de: "Trotz der Verspätung kam er pünktlich an.", id: "Meskipun terlambat dia tiba tepat waktu." },
+          { tag: "nachdem + Plusq.", de: "Nachdem ich gelernt hatte, schlief ich.", id: "Setelah saya selesai belajar, saya tidur." },
+          { tag: "Kontrak", de: "[●] die Kündigungsfrist", id: "Batas waktu pengunduran diri" }
+        ],
+        builder: {
+          prompt: "Susun: 'Selama ujian orang tidak boleh berbicara.' ([●] die Prüfung)",
+          words: ["Während", "der Prüfung", "darf man", "nicht sprechen."],
+          answer: "Während der Prüfung darf man nicht sprechen."
+        },
+        quiz: {
+          q: "Bentuk Genitiv yang benar dari '[■] der Chef' (das Büro...) adalah...",
+          options: ["des Chefs", "dem Chef", "den Chef"],
+          correct: 0,
+          explain: "Maskulin dalam kasus Genitiv berubah menjadi 'des' dan kata bendanya mendapat akhiran '-s'."
+        }
+      },
+      {
+        id: 18, phase: 3, level: "B1.2",
+        title: "Masterclass Ujian Goethe & Telc B1",
+        rule: "Kuasai Redemittel standar untuk Schreiben (3 bagian) dan Sprechen (Perencanaan, Presentasi, Umpan Balik).",
+        cards: [
+          { tag: "Opini B1", de: "Meiner Meinung nach ist das sehr wichtig.", id: "Menurut pendapat saya itu sangat penting." },
+          { tag: "Usulan Diskusi", de: "Ich schlage vor, dass wir uns um 10 treffen.", id: "Saya mengusulkan agar kita bertemu jam 10." },
+          { tag: "Surat Formal", de: "Sehr geehrte Damen und Herren,", id: "Salam pembuka formal (penerima umum)." },
+          { tag: "Penutup Formal", de: "Mit freundlichen Grüßen", id: "Hormat saya (penutup surat resmi)." }
+        ],
+        builder: {
+          prompt: "Susun frasa usulan diskusi B1: 'Bagaimana pendapatmu jika kita pergi ke bioskop?'",
+          words: ["Was hältst du davon,", "wenn wir", "ins Kino", "gehen?"],
+          answer: "Was hältst du davon, wenn wir ins Kino gehen?"
+        },
+        quiz: {
+          q: "Frasa pembuka mana yang paling tepat untuk menutup email formal B1?",
+          options: ["Mit freundlichen Grüßen", "Viele Grüße", "Bis bald"],
+          correct: 0,
+          explain: "'Mit freundlichen Grüßen' adalah standar wajib penutup surat/email formal dalam ujian B1."
+        }
+      }
+    ];
+
+    // STATE
+    let state = {
+      currentChap: 1,
+      currentMode: "flashcards",
+      cardIndex: 0,
+      cardFlipped: false,
+      builtWords: [],
+      quizAnswered: null,
+      score: Number(localStorage.getItem("de_score") || 0),
+      completed: JSON.parse(localStorage.getItem("de_completed") || "[]"),
+      oled: localStorage.getItem("de_oled") === "1"
+    };
+
+    // URL PARAM SUPPORT (?bab=1 .. ?bab=18)
+    const params = new URLSearchParams(window.location.search);
+    const urlBab = parseInt(params.get("bab"), 10);
+    if (urlBab >= 1 && urlBab <= 18) {
+      state.currentChap = urlBab;
+    }
+
+    if (state.oled) document.body.classList.add("oled");
+
+    // POMODORO TIMER
+    let timerSeconds = 20 * 60;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timerText").textContent = `${m}:${s}`;
+    }
+
+    document.getElementById("timerStartBtn").addEventListener("click", (e) => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        e.target.textContent = "Mulai";
+      } else {
+        e.target.textContent = "Jeda";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            e.target.textContent = "Mulai";
+            alert("Sesi fokus 20 menit selesai! Istirahat 5 menit tanpa media sosial.");
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById("timerResetBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 20 * 60;
+      document.getElementById("timerStartBtn").textContent = "Mulai";
+      updateTimerUI();
+    });
+
+    // OLED TOGGLE
+    document.getElementById("oledToggle").addEventListener("click", () => {
+      state.oled = !state.oled;
+      document.body.classList.toggle("oled", state.oled);
+      localStorage.setItem("de_oled", state.oled ? "1" : "0");
+    });
+
+    // SAVE PROGRESS
+    function addPoint(chapId) {
+      state.score += 10;
+      if (!state.completed.includes(chapId)) {
+        state.completed.push(chapId);
+      }
+      localStorage.setItem("de_score", state.score);
+      localStorage.setItem("de_completed", JSON.stringify(state.completed));
+      renderHeader();
+    }
+
+    function renderHeader() {
+      document.getElementById("scorePill").textContent = `SKOR: ${state.score} | ${state.completed.length}/18`;
+      const chap = CURRICULUM.find(c => c.id === state.currentChap);
+
+      document.querySelectorAll(".phase-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.phase) === chap.phase);
+      });
+
+      const pillsContainer = document.getElementById("chapterPills");
+      pillsContainer.innerHTML = "";
+      CURRICULUM.filter(c => c.phase === chap.phase).forEach(c => {
+        const btn = document.createElement("button");
+        btn.className = "chap-pill" + (c.id === chap.id ? " active" : "") + (state.completed.includes(c.id) ? " done" : "");
+        btn.textContent = `Bab ${c.id}`;
+        btn.onclick = () => selectChapter(c.id);
+        pillsContainer.appendChild(btn);
+      });
+
+      document.getElementById("chapBadge").textContent = `BAB ${String(chap.id).padStart(2, "0")} • ${chap.level}`;
+      document.getElementById("chapStatus").textContent = state.completed.includes(chap.id) ? "• Tuntas ✓" : "• Sedang Dipelajari";
+      document.getElementById("chapTitle").textContent = chap.title;
+      document.getElementById("chapRule").textContent = chap.rule;
+
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.currentMode);
+      });
+    }
+
+    function selectChapter(id) {
+      state.currentChap = id;
+      state.cardIndex = 0;
+      state.cardFlipped = false;
+      state.builtWords = [];
+      state.quizAnswered = null;
+      renderHeader();
+      renderWorkspace();
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById("workspace");
+      const chap = CURRICULUM.find(c => c.id === state.currentChap);
+
+      if (state.currentMode === "flashcards") {
+        const card = chap.cards[state.cardIndex];
+        ws.innerHTML = `
+          <div class="sub-info">
+            <span>Kartu ${state.cardIndex + 1} dari ${chap.cards.length}</span>
+            <span>Ketuk kartu untuk membalik</span>
+          </div>
+          <div class="flashcard" id="fcBox">
+            <div class="fc-top">
+              <span class="fc-tag">${card.tag}</span>
+              <span class="fc-side">${state.cardFlipped ? "BELAKANG (ARTI)" : "DEPAN (JERMAN)"}</span>
+            </div>
+            <div class="fc-main">${state.cardFlipped ? card.id : card.de}</div>
+            <div class="fc-hint">${state.cardFlipped ? "Ucapkan kembali versi Jermannya tanpa melihat!" : "Tebak artinya dulu sebelum membalik kartu"}</div>
+          </div>
+          <div class="fc-controls">
+            <button class="btn-sm" id="prevCardBtn">← Kartu Sebelumnya</button>
+            <button class="btn-sm primary" id="nextCardBtn">Kartu Berikutnya →</button>
+          </div>
+        `;
+        document.getElementById("fcBox").onclick = () => {
+          state.cardFlipped = !state.cardFlipped;
+          renderWorkspace();
+        };
+        document.getElementById("prevCardBtn").onclick = () => {
+          state.cardIndex = (state.cardIndex - 1 + chap.cards.length) % chap.cards.length;
+          state.cardFlipped = false;
+          renderWorkspace();
+        };
+        document.getElementById("nextCardBtn").onclick = () => {
+          state.cardIndex = (state.cardIndex + 1) % chap.cards.length;
+          state.cardFlipped = false;
+          renderWorkspace();
+        };
+      }
+
+      if (state.currentMode === "builder") {
+        const b = chap.builder;
+        const remaining = b.words.filter((w, idx) => !state.builtWords.includes(idx));
+        const builtSentence = state.builtWords.map(idx => b.words[idx]).join(" ");
+        const isComplete = state.builtWords.length === b.words.length;
+        const isRight = builtSentence === b.answer;
+
+        ws.innerHTML = `
+          <div class="card-box" style="margin-top:0;">
+            <div class="builder-prompt">${b.prompt}</div>
+            <div class="answer-slot" id="answerSlot">
+              ${state.builtWords.length === 0 ? '<span style="font-size:11px;color:var(--muted);">Ketuk blok kata di bawah untuk menyusun kalimat...</span>' : ""}
+            </div>
+            <div class="word-bank" id="wordBank"></div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-sm" id="resetBuilderBtn">Ulangi Susunan</button>
+            </div>
+            ${isComplete ? `
+              <div class="feedback-box">
+                <strong>${isRight ? "✓ Tepat Sekali!" : "✕ Urutan Belum Tepat"}</strong><br/>
+                Jawaban standar: <em>${b.answer}</em>
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        const slot = document.getElementById("answerSlot");
+        state.builtWords.forEach((wordIdx, pos) => {
+          const chip = document.createElement("button");
+          chip.className = "word-chip";
+          chip.textContent = b.words[wordIdx];
+          chip.onclick = () => {
+            state.builtWords.splice(pos, 1);
+            renderWorkspace();
+          };
+          slot.appendChild(chip);
+        });
+
+        const bank = document.getElementById("wordBank");
+        b.words.forEach((w, idx) => {
+          if (!state.builtWords.includes(idx)) {
+            const chip = document.createElement("button");
+            chip.className = "word-chip";
+            chip.textContent = w;
+            chip.onclick = () => {
+              state.builtWords.push(idx);
+              if (state.builtWords.length === b.words.length && state.builtWords.map(i => b.words[i]).join(" ") === b.answer) {
+                addPoint(chap.id);
+              }
+              renderWorkspace();
+            };
+            bank.appendChild(chip);
+          }
+        });
+
+        document.getElementById("resetBuilderBtn").onclick = () => {
+          state.builtWords = [];
+          renderWorkspace();
+        };
+      }
+
+      if (state.currentMode === "drill") {
+        const q = chap.quiz;
+        ws.innerHTML = `
+          <div class="card-box" style="margin-top:0;">
+            <div class="quiz-q">${q.q}</div>
+            <div class="quiz-opts" id="quizOpts"></div>
+            ${state.quizAnswered !== null ? `
+              <div class="feedback-box">
+                <strong>${state.quizAnswered === q.correct ? "✓ Benar (+10 Poin)!" : "✕ Kurang Tepat"}</strong><br/>
+                ${q.explain}
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        const optsEl = document.getElementById("quizOpts");
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          if (state.quizAnswered !== null) {
+            if (idx === q.correct) btn.classList.add("selected-correct");
+            else if (idx === state.quizAnswered) btn.classList.add("selected-wrong");
+          }
+          btn.textContent = opt;
+          btn.onclick = () => {
+            if (state.quizAnswered === null) {
+              state.quizAnswered = idx;
+              if (idx === q.correct) addPoint(chap.id);
+              renderWorkspace();
+            }
+          };
+          optsEl.appendChild(btn);
+        });
+      }
+    }
+
+    // EVENT LISTENERS
+    document.querySelectorAll(".phase-btn").forEach(btn => {
+      btn.onclick = () => {
+        const p = Number(btn.dataset.phase);
+        const firstChap = CURRICULUM.find(c => c.phase === p);
+        selectChapter(firstChap.id);
+      };
+    });
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.currentMode = btn.dataset.mode;
+        renderHeader();
+        renderWorkspace();
+      };
+    });
+
+    document.getElementById("prevChapBtn").onclick = () => {
+      selectChapter(state.currentChap > 1 ? state.currentChap - 1 : 18);
+    };
+
+    document.getElementById("nextChapBtn").onclick = () => {
+      selectChapter(state.currentChap < 18 ? state.currentChap + 1 : 1);
+    };
+
+    document.getElementById("toggleCheatBtn").onclick = () => {
+      const panel = document.getElementById("cheatSheetPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        panel.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+
+    document.getElementById("closeCheatBtn").onclick = () => {
+      document.getElementById("cheatSheetPanel").classList.remove("open");
+    };
+
+    document.getElementById("openAllBtn").onclick = () => {
+      const list = document.getElementById("allChapList");
+      list.innerHTML = "";
+      CURRICULUM.forEach(c => {
+        const item = document.createElement("button");
+        item.className = "all-chap-item";
+        item.textContent = `Bab ${String(c.id).padStart(2, "0")} [${c.level}] — ${c.title}` + (state.completed.includes(c.id) ? " ✓" : "");
+        item.onclick = () => {
+          document.getElementById("allModal").classList.remove("open");
+          selectChapter(c.id);
+        };
+        list.appendChild(item);
+      });
+      document.getElementById("allModal").classList.add("open");
+    };
+
+    document.getElementById("closeAllBtn").onclick = () => {
+      document.getElementById("allModal").classList.remove("open");
+    };
+
+    // INIT
+    updateTimerUI();
+    renderHeader();
+    renderWorkspace();
+  </script>
+</body>
+</html>
